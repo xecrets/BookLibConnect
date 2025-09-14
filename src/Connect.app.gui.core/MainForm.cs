@@ -55,7 +55,7 @@ namespace core.audiamus.connect.app.gui {
       
       _interactionHandler = new InteractionCallbackHandler<UpdateInteractionMessage> (this, updateInteractMessage);
 
-      AppSettings = SettingsManager.GetAppSettings<AppSettings> ();
+      AppSettings = SettingsManager.GetAppSettings<AppSettings> (optional: true);
 
       UserSettings = SettingsManager.GetUserSettings<UserSettings> ();
       if (UserSettings?.ExportSettings is not null)

@@ -13,6 +13,7 @@
     <FileVersion>0.13.1.0</FileVersion>
     <ApplicationIcon>Resources\audio.ico</ApplicationIcon>
     <IsPublishable>true</IsPublishable>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 
   <ItemGroup>

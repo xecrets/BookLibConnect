@@ -16,7 +16,7 @@ namespace core.audiamus.connect.app.gui {
 
       CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
-      var appSettings = SettingsManager.GetAppSettings<AppSettings> ();
+      var appSettings = SettingsManager.GetAppSettings<AppSettings> (optional: true);
       if (appSettings?.LogLevel is not null)
         Logging.Level = (int)appSettings.LogLevel.Value;
       else {
