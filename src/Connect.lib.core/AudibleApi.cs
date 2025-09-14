@@ -344,21 +344,22 @@ namespace core.audiamus.connect {
         using (var ifStream = File.OpenRead (inputFile)) {
 
           aaxFile = new AaxFile (ifStream);
-          aaxFile.ConversionProgressUpdate += aaxFile_ConversionProgressUpdate;
           aaxFile.SetDecryptionKey (conversion.BookCommon.LicenseKey, conversion.BookCommon.LicenseIv);
 
           numChannels = aaxFile.AudioChannels;
 
-          ConversionResult result;
+          bool ok;
           using (var fileStream = File.OpenWrite (outputFile))
-            result = await Task.Run (() => {
-              var result = aaxFile.ConvertToMp4a (fileStream);
-              if (result == ConversionResult.NoErrorsDetected)
-                progressAction.Invoke (conversion, TimeSpan.FromSeconds (conversion.BookMeta.RunTimeLengthSeconds ?? 0));
-              return result;
+            ok = await Task.Run (async () => {
+              Mp4Operation op = aaxFile.ConvertToMp4aAsync (fileStream);
+                op.ConversionProgressUpdate += aaxFile_ConversionProgressUpdate;
+                await op;
+                if (op.IsCompletedSuccessfully)
+                  progressAction.Invoke (conversion, TimeSpan.FromSeconds (conversion.BookMeta.RunTimeLengthSeconds ?? 0));
+              return op.IsCompletedSuccessfully;
             });
 
-          succ = result == ConversionResult.NoErrorsDetected;
+          succ = ok;
         }
 
         if (succ)
@@ -397,8 +398,9 @@ namespace core.audiamus.connect {
       }
 
       async void aaxFile_ConversionProgressUpdate (object sender, ConversionProgressEventArgs e) {
+        Mp4Operation op = sender as Mp4Operation;
         if (cancToken.IsCancellationRequested)
-          await aaxFile?.CancelAsync ();
+          await op?.CancelAsync ();
         progressAction.Invoke (conversion, e.ProcessPosition);
       }
     }
